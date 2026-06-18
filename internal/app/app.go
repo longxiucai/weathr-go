@@ -118,15 +118,26 @@ func (s *AppState) UpdateCachedInfo() {
 		}
 	}
 
-	s.cachedInfo = fmt.Sprintf("%s - %.1f%s - Wind: %.1f %s(%s)%s",
-		s.currentWeather.Condition.Description(), //中文
+	s.cachedInfo = fmt.Sprintf("%s - %.1f%s - %s: %.1f %s(%s)%s",
+		s.currentWeather.Condition.Description(),
 		s.currentWeather.Temperature,
 		tempUnit,
+		types.T("Wind"),
 		s.currentWeather.WindSpeed,
 		windUnit,
-		s.currentWeather.GetWindDirectionString(), //中文
+		s.currentWeather.GetWindDirectionString(),
 		locStr,
 	)
+
+	// s.cachedInfo = fmt.Sprintf("%s - %.1f%s - Wind: %.1f %s(%s)%s",
+	// 	s.currentWeather.Condition.String(),
+	// 	s.currentWeather.Temperature,
+	// 	tempUnit,
+	// 	s.currentWeather.WindSpeed,
+	// 	windUnit,
+	// 	s.currentWeather.GetWindDirectionEN(),
+	// 	locStr,
+	// )
 }
 
 func NewApp(cfg *config.Config, simulateCondition *string, simulateNight bool, showLeaves bool, termWidth, termHeight int, windSpeed, windDirection float64, refreshSeconds int) (*App, error) {

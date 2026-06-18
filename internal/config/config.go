@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/BurntSushi/toml"
 	"github.com/veirt/weathr/internal/types"
@@ -91,6 +92,7 @@ type Config struct {
 	Silent   bool
 	Provider map[string]interface{}
 	Theme    string
+	Language string
 }
 
 func (c *Config) ApplyEnvOverrides() error {
@@ -131,6 +133,45 @@ func (c *Config) NormalizedTheme() string {
 		return DefaultTheme
 	}
 	return theme
+}
+
+// ResolveLanguage resolves "auto" to a concrete language code based on system LANG.
+// Returns the resolved language code (e.g. "zh", "en", "ja").
+// If language is not "auto", returns it as-is.
+func (c *Config) ResolveLanguage() string {
+	if c.Language != "auto" {
+		return c.Language
+	}
+	return DetectSystemLanguage()
+}
+
+// DetectSystemLanguage detects the system language from LANG, LC_ALL, LC_MESSAGES env vars.
+// Returns a BCP-47 style language code (e.g. "zh", "en", "ja").
+func DetectSystemLanguage() string {
+	// Check LANG, LC_ALL, LC_MESSAGES in order
+	for _, env := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
+		if lang := os.Getenv(env); lang != "" {
+			return parseLangEnv(lang)
+		}
+	}
+	return "en"
+}
+
+// parseLangEnv parses a locale string like "zh_CN.UTF-8" into "zh"
+func parseLangEnv(lang string) string {
+	// Remove encoding suffix: zh_CN.UTF-8 -> zh_CN
+	if idx := strings.Index(lang, "."); idx > 0 {
+		lang = lang[:idx]
+	}
+	// Remove variant: zh_CN -> zh
+	if idx := strings.Index(lang, "_"); idx > 0 {
+		lang = lang[:idx]
+	}
+	// Remove @ modifier: ca@valencia -> ca
+	if idx := strings.Index(lang, "@"); idx > 0 {
+		lang = lang[:idx]
+	}
+	return lang
 }
 
 func LoadConfig() (*Config, error) {
@@ -187,6 +228,7 @@ func DefaultConfig() Config {
 		Silent:   false,
 		Provider: make(map[string]interface{}),
 		Theme:    DefaultTheme,
+		Language: "auto",
 	}
 }
 
@@ -265,6 +307,10 @@ func LoadConfigFromPath(path string) (*Config, error) {
 
 	if theme, ok := raw["theme"].(string); ok {
 		config.Theme = theme
+	}
+
+	if lang, ok := raw["language"].(string); ok {
+		config.Language = lang
 	}
 
 	return &config, nil

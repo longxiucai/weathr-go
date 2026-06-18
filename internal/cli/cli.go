@@ -51,6 +51,7 @@ type Cli struct {
 	WindSpeed      float64
 	WindDirection  float64
 	RefreshSeconds int
+	Language       string
 }
 
 func Parse() (*Cli, error) {
@@ -70,6 +71,7 @@ func Parse() (*Cli, error) {
 	flags.Float64Var(&cli.WindSpeed, "wind-speed", -1, "Override wind speed in km/h (-1 = use weather data)")
 	flags.Float64Var(&cli.WindDirection, "wind-direction", -1, "Override wind direction in degrees (0 = North, 90 = East, 180 = South, 270 = West. -1 = use weather data)")
 	flags.IntVar(&cli.RefreshSeconds, "refresh", 300, "Weather data refresh interval in seconds (default: 300)")
+	flags.StringVar(&cli.Language, "language", "", "Display language: auto, zh, en, ja, etc. (default: auto, follows system LANG)")
 
 	var completions string
 	flags.StringVar(&completions, "completions", "", "Generate shell completions")

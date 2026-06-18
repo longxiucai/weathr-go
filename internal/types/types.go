@@ -2,6 +2,31 @@ package types
 
 import "strings"
 
+// CurrentLanguage is the global language setting, resolved from config.
+// Set once at startup. "zh", "en", "ja", etc.
+var CurrentLanguage = "en"
+
+// SetLanguage sets the global language for all i18n functions.
+func SetLanguage(lang string) {
+	CurrentLanguage = lang
+}
+
+// T translates a key to the current language.
+func T(key string) string {
+	isZH := CurrentLanguage == "zh"
+	if isZH {
+		switch key {
+		case "Wind":
+			return "风"
+		case "Location":
+			return "位置"
+		default:
+			return key
+		}
+	}
+	return key
+}
+
 type WeatherCondition int
 
 const (
@@ -74,37 +99,83 @@ func (w WeatherCondition) String() string {
 }
 
 func (w WeatherCondition) Description() string {
+	isZH := CurrentLanguage == "zh"
 	switch w {
 	case Clear:
-		return "晴"
+		if isZH {
+			return "晴"
+		}
+		return "Clear"
 	case PartlyCloudy:
-		return "部分多云"
+		if isZH {
+			return "部分多云"
+		}
+		return "Partly Cloudy"
 	case Cloudy:
-		return "阴天"
+		if isZH {
+			return "阴天"
+		}
+		return "Cloudy"
 	case Overcast:
-		return "阴沉沉"
+		if isZH {
+			return "阴沉沉"
+		}
+		return "Overcast"
 	case Fog:
-		return "雾"
+		if isZH {
+			return "雾"
+		}
+		return "Fog"
 	case Drizzle:
-		return "毛毛雨"
+		if isZH {
+			return "毛毛雨"
+		}
+		return "Drizzle"
 	case Rain:
-		return "雨"
+		if isZH {
+			return "雨"
+		}
+		return "Rain"
 	case FreezingRain:
-		return "冻雨"
+		if isZH {
+			return "冻雨"
+		}
+		return "Freezing Rain"
 	case RainShowers:
-		return "阵雨"
+		if isZH {
+			return "阵雨"
+		}
+		return "Rain Showers"
 	case Snow:
-		return "雪"
+		if isZH {
+			return "雪"
+		}
+		return "Snow"
 	case SnowGrains:
-		return "雪粒"
+		if isZH {
+			return "雪粒"
+		}
+		return "Snow Grains"
 	case SnowShowers:
-		return "阵雪"
+		if isZH {
+			return "阵雪"
+		}
+		return "Snow Showers"
 	case Thunderstorm:
-		return "雷暴"
+		if isZH {
+			return "雷暴"
+		}
+		return "Thunderstorm"
 	case ThunderstormHail:
-		return "雷暴冰雹"
+		if isZH {
+			return "雷暴冰雹"
+		}
+		return "Thunderstorm with Hail"
 	default:
-		return "未知"
+		if isZH {
+			return "未知"
+		}
+		return "Unknown"
 	}
 }
 
@@ -500,29 +571,32 @@ type WeatherConditions struct {
 // GetWindDirectionString 返回中文风向（北、东北、东...）
 func (wd *WeatherData) GetWindDirectionString() string {
 	angle := wd.WindDirection
-	// 角度归一化到 0~360 区间，防止负数或超360
 	angle = modulo(angle, 360)
+	isZH := CurrentLanguage == "zh"
 
-	switch {
-	case angle >= 337.5 || angle < 22.5:
-		return "北风"
-	case angle >= 22.5 && angle < 67.5:
-		return "东北风"
-	case angle >= 67.5 && angle < 112.5:
-		return "东风"
-	case angle >= 112.5 && angle < 157.5:
-		return "东南风"
-	case angle >= 157.5 && angle < 202.5:
-		return "南风"
-	case angle >= 202.5 && angle < 247.5:
-		return "西南风"
-	case angle >= 247.5 && angle < 292.5:
-		return "西风"
-	case angle >= 292.5 && angle < 337.5:
-		return "西北风"
-	default:
-		return "未知风向"
+	if isZH {
+		switch {
+		case angle >= 337.5 || angle < 22.5:
+			return "北风"
+		case angle >= 22.5 && angle < 67.5:
+			return "东北风"
+		case angle >= 67.5 && angle < 112.5:
+			return "东风"
+		case angle >= 112.5 && angle < 157.5:
+			return "东南风"
+		case angle >= 157.5 && angle < 202.5:
+			return "南风"
+		case angle >= 202.5 && angle < 247.5:
+			return "西南风"
+		case angle >= 247.5 && angle < 292.5:
+			return "西风"
+		case angle >= 292.5 && angle < 337.5:
+			return "西北风"
+		default:
+			return "未知风向"
+		}
 	}
+	return wd.GetWindDirectionEN()
 }
 
 // GetWindDirectionEN 返回英文简写 N/NE/E/SE/S/SW/W/NW

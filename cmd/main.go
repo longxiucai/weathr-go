@@ -11,6 +11,7 @@ import (
 	"github.com/veirt/weathr/internal/config"
 	"github.com/veirt/weathr/internal/geolocation"
 	"github.com/veirt/weathr/internal/render"
+	"github.com/veirt/weathr/internal/types"
 	"github.com/veirt/weathr/internal/weather"
 )
 
@@ -81,6 +82,18 @@ func main() {
 	}
 	if cliArgs.Silent {
 		cfg.Silent = true
+	}
+
+	// Apply language override from CLI
+	if cliArgs.Language != "" {
+		cfg.Language = cliArgs.Language
+	}
+	// Resolve language: "auto" -> system LANG
+	resolvedLang := cfg.ResolveLanguage()
+	types.SetLanguage(resolvedLang)
+	// Also sync city_name_language if it's "auto"
+	if cfg.Location.CityNameLanguage == "auto" {
+		cfg.Location.CityNameLanguage = resolvedLang
 	}
 
 	latFromEnv := os.Getenv(config.EnvLatitude) != ""
