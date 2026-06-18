@@ -750,7 +750,6 @@ func (m *AnimationManager) updateAndRenderShootingStar(r *render.TerminalRendere
 // ========================
 // 🌙 MOON (增强版 - 根据可见度调整大小)
 // ========================
-
 func (m *AnimationManager) renderMoon(r *render.TerminalRenderer) {
 	moonX := m.width - 55
 	moonY := 3
@@ -759,12 +758,28 @@ func (m *AnimationManager) renderMoon(r *render.TerminalRenderer) {
 	var moon []string
 	if m.moonVisibility > 0.7 {
 		// 大而明亮的月亮
+		// moon = []string{
+		// 	"         ___---___                    ",
+		// 	"      .--         --.      ",
+		// 	"    ./   ()      .-. \\.",
+		// 	"   /   o    .   (   )  \\",
+		// 	"  / .            '-'    \\         ",
+		// 	" | ()    .  O         .  |      ",
+		// 	"|    o           ()       |",
+		// 	"|       .--.          O   |            ",
+		// 	" | .   |    |            |",
+		// 	"  \\    `.__.'    o   .  /    ",
+		// 	"   \\                   /                    ",
+		// 	"    `\\  o    ()      /'",
+		// 	"      `--___   ___--'",
+		// 	"            ---",
+		// }
 		moon = []string{
 			"    _..._    ",
 			"  .::::@::.  ",
-			" .::@@@@:::. ",
-			" ::@@@@@:::: ",
-			" ::@@@:::::: ",
+			".:::@@@@@:::. ",
+			":::@@@@@::::: ",
+			" ::@@@::::::: ",
 			" `:::::::::' ",
 			"   `':::'`   ",
 		}
@@ -786,8 +801,6 @@ func (m *AnimationManager) renderMoon(r *render.TerminalRenderer) {
 		}
 	}
 
-	phase := math.Max(0, math.Min(1, m.moonPhase))
-
 	// 根据云量调整颜色亮度
 	brightness := m.moonVisibility * (1.0 - m.cloudCoverage.Density()*0.5)
 	var moonColor render.Color
@@ -801,11 +814,6 @@ func (m *AnimationManager) renderMoon(r *render.TerminalRenderer) {
 
 	for y, line := range moon {
 		for x, ch := range line {
-			// 用月相控制"右侧遮罩"
-			if float64(x)/float64(len(line)) > phase {
-				continue
-			}
-
 			if ch != ' ' {
 				r.RenderChar(moonX+x, moonY+y, ch, moonColor)
 			}
