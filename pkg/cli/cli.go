@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/spf13/pflag"
 	"github.com/longxiucai/weathr-go/pkg/types"
+	"github.com/spf13/pflag"
 )
 
 const (
@@ -62,7 +62,7 @@ func Parse() (*Cli, error) {
 	flags.StringVarP(&cli.Simulate, "simulate", "s", "", "Simulate weather condition (clear, rain, drizzle, snow, etc.)")
 	flags.BoolVarP(&cli.Night, "night", "n", false, "Simulate night time (for testing moon, stars, fireflies)")
 	flags.BoolVarP(&cli.Leaves, "leaves", "l", false, "Enable falling autumn leaves")
-	flags.BoolVar(&cli.AutoLocation, "auto-location", false, "Auto-detect location via IP (uses ipinfo.io)")
+	flags.BoolVar(&cli.AutoLocation, "auto-location", false, "Auto-detect location via IP (uses ipinfo.io or ip9.com.cn for Chinese)")
 	flags.BoolVar(&cli.HideLocation, "hide-location", false, "Hide location coordinates in UI")
 	flags.BoolVar(&cli.HideHUD, "hide-hud", false, "Hide HUD (status line)")
 	flags.BoolVar(&cli.Imperial, "imperial", false, "Use imperial units (°F, mph, inch)")
@@ -71,7 +71,7 @@ func Parse() (*Cli, error) {
 	flags.Float64Var(&cli.WindSpeed, "wind-speed", -1, "Override wind speed in km/h (-1 = use weather data)")
 	flags.Float64Var(&cli.WindDirection, "wind-direction", -1, "Override wind direction in degrees (0 = North, 90 = East, 180 = South, 270 = West. -1 = use weather data)")
 	flags.IntVar(&cli.RefreshSeconds, "refresh", 300, "Weather data refresh interval in seconds (default: 300)")
-	flags.StringVar(&cli.Language, "language", "", "Display language: auto, zh, en, ja, etc. (default: auto, follows system LANG)")
+	flags.StringVar(&cli.Language, "language", "", "Display language: auto, zh, en, etc. (default: auto, follows system LANG)")
 
 	var completions string
 	flags.StringVar(&completions, "completions", "", "Generate shell completions")
