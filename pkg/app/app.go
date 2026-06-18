@@ -98,6 +98,11 @@ func (s *AppState) UpdateCachedInfo() {
 		windUnit = "m/s"
 	}
 
+	priecipUnit := "mm"
+	if s.units.Precipitation == types.Inch {
+		priecipUnit = "in"
+	}
+
 	var locStr string
 	if s.hideLocation {
 		locStr = ""
@@ -105,39 +110,35 @@ func (s *AppState) UpdateCachedInfo() {
 		switch s.displayMode {
 		case config.City:
 			if s.city != nil {
-				locStr = fmt.Sprintf(" - %s", *s.city)
+				locStr = fmt.Sprintf("%s", *s.city)
 			}
 		case config.Mixed:
 			if s.city != nil {
-				locStr = fmt.Sprintf(" - %s (%.2f, %.2f)", *s.city, s.location.Latitude, s.location.Longitude)
+				locStr = fmt.Sprintf("%s (%.2f, %.2f)", *s.city, s.location.Latitude, s.location.Longitude)
 			} else {
-				locStr = fmt.Sprintf(" - (%.2f, %.2f)", s.location.Latitude, s.location.Longitude)
+				locStr = fmt.Sprintf("(%.2f, %.2f)", s.location.Latitude, s.location.Longitude)
 			}
 		default:
-			locStr = fmt.Sprintf(" - (%.2f, %.2f)", s.location.Latitude, s.location.Longitude)
+			locStr = fmt.Sprintf("(%.2f, %.2f)", s.location.Latitude, s.location.Longitude)
 		}
 	}
 
-	s.cachedInfo = fmt.Sprintf("%s - %.1f%s - %s: %.1f %s(%s)%s",
+	s.cachedInfo = fmt.Sprintf("%s: %s | %s: %.1f%s | %s: %.1f %s(%s) | %s: %.2f%s | %s: %s",
+		types.T("Weather"),
 		s.currentWeather.Condition.Description(),
+		types.T("Temp"),
 		s.currentWeather.Temperature,
 		tempUnit,
 		types.T("Wind"),
 		s.currentWeather.WindSpeed,
 		windUnit,
 		s.currentWeather.GetWindDirectionString(),
+		types.T("Precip"),
+		s.currentWeather.Precipitation,
+		priecipUnit,
+		types.T("Location"),
 		locStr,
 	)
-
-	// s.cachedInfo = fmt.Sprintf("%s - %.1f%s - Wind: %.1f %s(%s)%s",
-	// 	s.currentWeather.Condition.String(),
-	// 	s.currentWeather.Temperature,
-	// 	tempUnit,
-	// 	s.currentWeather.WindSpeed,
-	// 	windUnit,
-	// 	s.currentWeather.GetWindDirectionEN(),
-	// 	locStr,
-	// )
 }
 
 func NewApp(cfg *config.Config, simulateCondition *string, simulateNight bool, showLeaves bool, termWidth, termHeight int, windSpeed, windDirection float64, refreshSeconds int) (*App, error) {

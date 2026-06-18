@@ -20,6 +20,16 @@ func T(key string) string {
 			return "风"
 		case "Location":
 			return "位置"
+		case "Temp":
+			return "温度"
+		case "Precip":
+			return "降水"
+		case "Wind Speed":
+			return "风速"
+		case "Wind Direction":
+			return "风向"
+		case "Weather":
+			return "天气"
 		default:
 			return key
 		}
