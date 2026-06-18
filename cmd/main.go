@@ -6,13 +6,13 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/longxiucai/weathr-go/internal/app"
-	"github.com/longxiucai/weathr-go/internal/cli"
-	"github.com/longxiucai/weathr-go/internal/config"
-	"github.com/longxiucai/weathr-go/internal/geolocation"
-	"github.com/longxiucai/weathr-go/internal/render"
-	"github.com/longxiucai/weathr-go/internal/types"
-	"github.com/longxiucai/weathr-go/internal/weather"
+	"github.com/longxiucai/weathr-go/pkg/app"
+	"github.com/longxiucai/weathr-go/pkg/cli"
+	"github.com/longxiucai/weathr-go/pkg/config"
+	"github.com/longxiucai/weathr-go/pkg/geolocation"
+	"github.com/longxiucai/weathr-go/pkg/render"
+	"github.com/longxiucai/weathr-go/pkg/types"
+	"github.com/longxiucai/weathr-go/pkg/weather"
 )
 
 const Version = "1.4.0"

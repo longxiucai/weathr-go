@@ -3,7 +3,7 @@ package animation
 import (
 	"math"
 
-	"github.com/longxiucai/weathr-go/internal/render"
+	"github.com/longxiucai/weathr-go/pkg/render"
 )
 
 func (m *AnimationManager) newFirefly(horizonY int) firefly {

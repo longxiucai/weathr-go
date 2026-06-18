@@ -6,12 +6,12 @@ import (
 	"os"
 	"time"
 
-	"github.com/longxiucai/weathr-go/internal/animation"
-	"github.com/longxiucai/weathr-go/internal/config"
-	"github.com/longxiucai/weathr-go/internal/render"
-	"github.com/longxiucai/weathr-go/internal/scene"
-	"github.com/longxiucai/weathr-go/internal/types"
-	"github.com/longxiucai/weathr-go/internal/weather"
+	"github.com/longxiucai/weathr-go/pkg/animation"
+	"github.com/longxiucai/weathr-go/pkg/config"
+	"github.com/longxiucai/weathr-go/pkg/render"
+	"github.com/longxiucai/weathr-go/pkg/scene"
+	"github.com/longxiucai/weathr-go/pkg/types"
+	"github.com/longxiucai/weathr-go/pkg/weather"
 	"golang.org/x/term"
 )
 

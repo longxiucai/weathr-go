@@ -4,7 +4,7 @@ import (
     "sync"
     "time"
 
-    "github.com/longxiucai/weathr-go/internal/types"
+    "github.com/longxiucai/weathr-go/pkg/types"
 )
 
 func ImperialUnits() types.WeatherUnits {

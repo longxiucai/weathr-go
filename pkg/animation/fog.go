@@ -1,8 +1,8 @@
 package animation
 
 import (
-	"github.com/longxiucai/weathr-go/internal/render"
-	"github.com/longxiucai/weathr-go/internal/types"
+	"github.com/longxiucai/weathr-go/pkg/render"
+	"github.com/longxiucai/weathr-go/pkg/types"
 )
 
 func (m *AnimationManager) renderFog(r *render.TerminalRenderer) {

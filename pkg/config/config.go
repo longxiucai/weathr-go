@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/BurntSushi/toml"
-	"github.com/longxiucai/weathr-go/internal/types"
+	"github.com/longxiucai/weathr-go/pkg/types"
 )
 
 const (

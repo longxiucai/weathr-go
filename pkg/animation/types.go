@@ -1,6 +1,6 @@
 package animation
 
-import "github.com/longxiucai/weathr-go/internal/render"
+import "github.com/longxiucai/weathr-go/pkg/render"
 
 type raindrop struct {
 	x, y      float64
