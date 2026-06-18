@@ -99,7 +99,7 @@ func main() {
 
 	if cfg.Location.Auto {
 		info(cfg.Silent, "Auto-detecting location...")
-		geoLoc, err := geolocation.DetectLocation()
+		geoLoc, err := geolocation.DetectLocation(cfg.Location.CityNameLanguage)
 		if err != nil {
 			if geErr, ok := err.(*geolocation.GeolocationError); ok {
 				fmt.Fprintf(os.Stderr, "%v\n", geErr.UserFriendlyMessage())

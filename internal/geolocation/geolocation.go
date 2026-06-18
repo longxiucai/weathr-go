@@ -6,11 +6,14 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
+	"strings"
 	"time"
 )
 
 const (
 	IPInfoURL    = "https://ipinfo.io/json"
+	IP9URL       = "https://ip9.com.cn/get" // 中文接口
 	NominatimURL = "https://nominatim.openstreetmap.org/reverse"
 	MaxRetries   = 3
 	RetryDelay   = 500 * time.Millisecond
@@ -22,11 +25,22 @@ type GeoLocation struct {
 	City      *string
 }
 
+// ipinfo.io 接口返回结构
 type ipInfoResponse struct {
 	Loc  string  `json:"loc"`
 	City *string `json:"city"`
 }
 
+type ip9Response struct {
+	Ret  int     `json:"ret"`
+	Data ip9Data `json:"data"`
+}
+type ip9Data struct {
+	CountryCode string `json:"country_code"`
+	City        string `json:"city"`
+	Lat         string `json:"lat"`
+	Lng         string `json:"lng"`
+}
 type nominatimAddress struct {
 	City    *string `json:"city"`
 	Town    *string `json:"town"`
@@ -37,15 +51,16 @@ type nominatimResponse struct {
 	Address *nominatimAddress `json:"address"`
 }
 
-func DetectLocation() (*GeoLocation, error) {
-	return detectLocationWithRetry()
+// DetectLocation 新增lang参数：zh/zh-CN 走中文ip-api，其他语言走ipinfo英文
+func DetectLocation(lang string) (*GeoLocation, error) {
+	return detectLocationWithRetry(lang)
 }
 
-func detectLocationWithRetry() (*GeoLocation, error) {
+func detectLocationWithRetry(lang string) (*GeoLocation, error) {
 	var lastErr error
 
 	for attempt := 0; attempt < MaxRetries; attempt++ {
-		location, err := fetchLocation()
+		location, err := fetchLocation(lang)
 		if err == nil {
 			return location, nil
 		}
@@ -57,44 +72,101 @@ func detectLocationWithRetry() (*GeoLocation, error) {
 		}
 	}
 
-	return nil, &GeolocationError{Kind: "RetriesExhausted", Message: fmt.Sprintf("Failed after %d attempts: %v", MaxRetries, lastErr)}
+	return nil, &GeolocationError{
+		Kind:    "RetriesExhausted",
+		Message: fmt.Sprintf("Failed after %d attempts: %v", MaxRetries, lastErr),
+	}
 }
 
-func fetchLocation() (*GeoLocation, error) {
-	// 创建不使用代理的HTTP客户端
+func fetchLocation(lang string) (*GeoLocation, error) {
+	// 创建禁用系统代理的客户端
 	client := &http.Client{
 		Timeout: 10 * time.Second,
 		Transport: &http.Transport{
-			Proxy: nil, // 禁用系统代理
+			Proxy: nil,
 		},
 	}
 
-	resp, err := client.Get(IPInfoURL)
+	var reqURL string
+	isChinese := strings.HasPrefix(strings.ToLower(lang), "zh")
+	if isChinese {
+		reqURL = IP9URL
+	} else {
+		reqURL = IPInfoURL
+	}
+
+	resp, err := client.Get(reqURL)
 	if err != nil {
-		return nil, &GeolocationError{Kind: "Unreachable", Message: fmt.Sprintf("Failed to fetch location: %v", err)}
+		return nil, &GeolocationError{
+			Kind:    "Unreachable",
+			Message: fmt.Sprintf("Failed to fetch location: %v", err),
+		}
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
-		return nil, &GeolocationError{Kind: "Unreachable", Message: fmt.Sprintf("API returned status %d: %s", resp.StatusCode, string(body))}
+		return nil, &GeolocationError{
+			Kind:    "Unreachable",
+			Message: fmt.Sprintf("API returned status %d: %s", resp.StatusCode, string(body)),
+		}
 	}
 
-	var ipInfo ipInfoResponse
-	if err := json.NewDecoder(resp.Body).Decode(&ipInfo); err != nil {
-		return nil, &GeolocationError{Kind: "ParseError", Message: fmt.Sprintf("Failed to parse response: %v", err)}
-	}
+	if isChinese {
+		var apiResp ip9Response
+		if err := json.NewDecoder(resp.Body).Decode(&apiResp); err != nil {
+			return nil, &GeolocationError{
+				Kind:    "ParseError",
+				Message: fmt.Sprintf("Failed to parse ip9 response: %v", err),
+			}
+		}
 
-	coords := parseCoordinates(ipInfo.Loc)
-	if coords == nil {
-		return nil, &GeolocationError{Kind: "ParseError", Message: "Invalid location format from ipinfo.io"}
-	}
+		cityVal := apiResp.Data.City
+		// string 转 float64
+		lat, err := strconv.ParseFloat(apiResp.Data.Lat, 64)
+		if err != nil {
+			return nil, &GeolocationError{
+				Kind:    "ParseError",
+				Message: fmt.Sprintf("Failed to parse ip9 lat response: %v", err),
+			}
+		}
+		lng, err := strconv.ParseFloat(apiResp.Data.Lng, 64)
+		if err != nil {
+			return nil, &GeolocationError{
+				Kind:    "ParseError",
+				Message: fmt.Sprintf("Failed to parse ip9 lng response: %v", err),
+			}
+		}
 
-	return &GeoLocation{
-		Latitude:  coords[0],
-		Longitude: coords[1],
-		City:      ipInfo.City,
-	}, nil
+		return &GeoLocation{
+			Latitude:  lat,
+			Longitude: lng,
+			City:      &cityVal,
+		}, nil
+	} else {
+		// 解析 ipinfo 英文接口
+		var infoResp ipInfoResponse
+		if err := json.NewDecoder(resp.Body).Decode(&infoResp); err != nil {
+			return nil, &GeolocationError{
+				Kind:    "ParseError",
+				Message: fmt.Sprintf("Failed to parse ipinfo response: %v", err),
+			}
+		}
+
+		coords := parseCoordinates(infoResp.Loc)
+		if coords == nil {
+			return nil, &GeolocationError{
+				Kind:    "ParseError",
+				Message: "Invalid location format from ipinfo.io",
+			}
+		}
+
+		return &GeoLocation{
+			Latitude:  coords[0],
+			Longitude: coords[1],
+			City:      infoResp.City,
+		}, nil
+	}
 }
 
 func parseCoordinates(loc string) []float64 {
