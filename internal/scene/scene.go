@@ -79,9 +79,9 @@ func (s *WorldScene) Render(r *render.TerminalRenderer, ctx *SceneContext) error
 	s.renderSky(r, layout, ctx)
 	s.renderGround(r, layout, ctx)
 	if ctx.Conditions.Sun.IsDay {
-		s.renderAllcats(r, layout, ctx)
+		s.renderCatsDay(r, layout, ctx)
 	} else {
-		s.renderAllcatsNight(r, layout, ctx)
+		s.renderCatsNight(r, layout, ctx)
 	}
 	s.renderTrees(r, layout, ctx)
 
@@ -115,7 +115,21 @@ func (s *WorldScene) renderGround(r *render.TerminalRenderer, layout SceneLayout
 	}
 }
 
-func (s *WorldScene) renderAllcatsNight(r *render.TerminalRenderer, layout SceneLayout, ctx *SceneContext) {
+func (s *WorldScene) renderCatCommon(r *render.TerminalRenderer, xOffset, yOffset int, art []string, ctx *SceneContext, getColor func(row int, ch rune) render.Color) {
+	for row, line := range art {
+		for col, ch := range line {
+			if ch != ' ' {
+				x := xOffset + col
+				y := yOffset + row
+				if x >= 0 && x < s.width && y >= 0 && y < s.height {
+					color := getColor(row, ch)
+					r.RenderChar(x, y, ch, color)
+				}
+			}
+		}
+	}
+}
+func (s *WorldScene) renderCatsNight(r *render.TerminalRenderer, layout SceneLayout, ctx *SceneContext) {
 	startY := layout.GroundY - 19
 
 	sceneArt := []string{
@@ -140,46 +154,36 @@ func (s *WorldScene) renderAllcatsNight(r *render.TerminalRenderer, layout Scene
 		"  |  |  |  |  |  |  |  |  |   IOoI  |  |  |  |  |  |  |  |  |    ",
 		"  |  |  |  |  |  |  |  |  |   I@oI  |  |  |  |  |  |  |  |  |    ",
 	}
-	// 居中渲染
-	s.renderNightArt(r, s.width/2-70, startY, sceneArt, ctx)
-}
 
-func (s *WorldScene) renderNightArt(r *render.TerminalRenderer, xOffset, yOffset int, art []string, ctx *SceneContext) {
-	for row, line := range art {
-		for col, ch := range line {
-			if ch != ' ' {
-				x := xOffset + col
-				y := yOffset + row
-				if x >= 0 && x < s.width && y >= 0 && y < s.height {
-					color := ctx.Palette.Building
-					switch ch {
-					case '.', '@', '`', '*', '^':
-						color = render.ColorWhite
-					case '~', '_', '=', '-':
-						color = ctx.Palette.Accent
-					}
-					if ch == 'I' || ch == 'O' || ch == '@' || ch == 'o' || ch == '0' {
-						color = ctx.Palette.Accent
-					}
-					if row > 8 && (ch == '_' || ch == '.' || ch == ':' || ch == '-' || ch == '`') {
-						color = ctx.Palette.Building // 黄色猫
-					}
-					if row > 15 {
-						if ch == '|' {
-							color = ctx.Palette.Accent
-						}
-						if ch == '_' || ch == '~' {
-							color = ctx.Palette.Building
-						}
-					}
-					r.RenderChar(x, y, ch, color)
-				}
+	nightColorFunc := func(row int, ch rune) render.Color {
+		color := ctx.Palette.Building
+		switch ch {
+		case '.', '@', '`', '*', '^':
+			color = render.ColorWhite
+		case '~', '_', '=', '-':
+			color = ctx.Palette.Accent
+		}
+		if ch == 'I' || ch == 'O' || ch == '@' || ch == 'o' || ch == '0' {
+			color = ctx.Palette.Accent
+		}
+		if row > 8 && (ch == '_' || ch == '.' || ch == ':' || ch == '-' || ch == '`') {
+			color = ctx.Palette.Building
+		}
+		if row > 15 {
+			if ch == '|' {
+				color = ctx.Palette.Accent
+			}
+			if ch == '_' || ch == '~' {
+				color = ctx.Palette.Building
 			}
 		}
+		return color
 	}
+
+	s.renderCatCommon(r, s.width/2-30, startY, sceneArt, ctx, nightColorFunc)
 }
 
-func (s *WorldScene) renderAllcats(r *render.TerminalRenderer, layout SceneLayout, ctx *SceneContext) {
+func (s *WorldScene) renderCatsDay(r *render.TerminalRenderer, layout SceneLayout, ctx *SceneContext) {
 	startY := layout.GroundY - 19
 
 	sceneArt := []string{
@@ -205,70 +209,102 @@ func (s *WorldScene) renderAllcats(r *render.TerminalRenderer, layout SceneLayou
 		"  |  |  |  |  |  |  |  (/ |   I@oI  |  |  |  |  |  |\\)|  |  |",
 	}
 
-	// 居中渲染
-	s.renderArt(r, s.width/2-70, startY, sceneArt, ctx)
-}
-
-func (s *WorldScene) renderArt(r *render.TerminalRenderer, xOffset, yOffset int, art []string, ctx *SceneContext) {
-	for row, line := range art {
-		for col, ch := range line {
-			if ch != ' ' {
-				x := xOffset + col
-				y := yOffset + row
-				if x >= 0 && x < s.width && y >= 0 && y < s.height {
-					color := ctx.Palette.Building
-					switch ch {
-					case '.', '@', '`', '*', '^':
-						color = render.ColorWhite
-					case '~', '_', '-', '=':
-						color = ctx.Palette.Accent
-					}
-					if row >= 6 && row <= 14 {
-						color = ctx.Palette.Building //黄色猫
-					}
-					if row > 5 && (ch == 'I' || ch == 'O' || ch == '@' || ch == 'o' || ch == '0') {
-						color = ctx.Palette.Accent
-					}
-					if row > 14 && (ch == '|' || ch == ':') {
-						color = ctx.Palette.Accent
-					}
-					if row > 14 && (ch == '_' || ch == ':' || ch == '~') {
-						color = ctx.Palette.Building
-					}
-					r.RenderChar(x, y, ch, color)
-				}
-			}
+	dayColorFunc := func(row int, ch rune) render.Color {
+		color := ctx.Palette.Building
+		switch ch {
+		case '.', '@', '`', '*', '^':
+			color = render.ColorWhite
+		case '~', '_', '-', '=':
+			color = ctx.Palette.Accent
 		}
+		if row >= 6 && row <= 14 {
+			color = ctx.Palette.Building
+		}
+		if row > 5 && (ch == 'I' || ch == 'O' || ch == '@' || ch == 'o' || ch == '0') {
+			color = ctx.Palette.Accent
+		}
+		if row > 14 && (ch == '|' || ch == ':') {
+			color = ctx.Palette.Accent
+		}
+		if row > 14 && (ch == '_' || ch == ':' || ch == '~') {
+			color = ctx.Palette.Building
+		}
+		return color
 	}
+
+	s.renderCatCommon(r, s.width/2-30, startY, sceneArt, ctx, dayColorFunc)
 }
 
 // 树木
 func (s *WorldScene) renderTrees(r *render.TerminalRenderer, layout SceneLayout, ctx *SceneContext) {
-	treeLeftX := 6
-	treeRightX := s.width - 14
-
-	tree := []string{
-		"     ^^^     ",
-		"   ~~~~~~~   ",
-		"  ~~~~~~~~~~ ",
-		"    ~~~~~    ",
-		"      ||     ",
-		"      ||     ",
+	bigTree := []string{
+		"                      @",
+		"                @      \\@      @",
+		"           @  v@.@ @._,@|@  .\\/,      ",
+		"           `-.@\\/  .  \\ /@  @|/_@     ",
+		"          @    \\\\@ _\\, y | \\//       ",
+		"        @ _\\@._@_\\\\,@\\\\/ -.\\||@     ",
+		"         @ `7-,--.`._||  / / ,@ @@     ",
+		"          @/'     `-. `./ / |/_.'      ",
+		"          @          |    |//          ",
+		"                     |_    /           ",
+		"                     |-   |            ",
+		"                     |   =|            ",
+		"                     |    |            ",
+		"                     |    |            ",
+		"                     |    |            ",
 	}
 
-	for _, xOffset := range []int{treeLeftX, treeRightX} {
-		for row, line := range tree {
-			y := layout.GroundY - 6 + row
+	smallTree := []string{
+		"               @  @   @  @    ",
+		"           @ @._,@|@  .\\/,  ",
+		"        `-.\\.  \\ /@  @|/_@ ",
+		"          \\@_\\, @ | \\//    ",
+		"        @\\@.@\\,@\\\\ / -.\\||@",
+		"         `7--`._||/ / ,@ @@ ",
+		"        @/'  `-. ` / |/_.   ",
+		"                |  |//       ",
+		"                |_  /        ",
+		"                |- |         ",
+		"                | =|         ",
+		"                |` |         ",
+	}
+
+	foliageColor := render.ColorGreen
+	trunkColor := render.ColorYellow
+
+	if !ctx.Conditions.Sun.IsDay {
+		foliageColor = render.ColorDarkGrey
+		trunkColor = render.ColorDarkGrey
+	}
+
+	if ctx.Conditions.IsSnowing {
+		foliageColor = render.ColorWhite
+		trunkColor = render.ColorLightGrey
+	}
+
+	trees := []struct {
+		x    int
+		tree []string
+	}{
+		{20, bigTree},
+		{s.width/2 + 50, smallTree},
+	}
+
+	for _, t := range trees {
+		for row, line := range t.tree {
+			y := layout.GroundY - len(t.tree) + row + 1
 			for col, ch := range line {
-				x := xOffset + col
+				x := t.x + col
 				if x >= 0 && x < s.width && y >= 0 && y < s.height {
+					if ch == ' ' {
+						continue
+					}
 					switch ch {
-					case '^':
-						r.RenderChar(x, y, ch, render.ColorLightGreen)
-					case '~':
-						r.RenderChar(x, y, ch, render.ColorGreen)
-					case '|':
-						r.RenderChar(x, y, ch, render.ColorDarkGrey)
+					case '@':
+						r.RenderChar(x, y, ch, foliageColor)
+					default:
+						r.RenderChar(x, y, ch, trunkColor)
 					}
 				}
 			}
