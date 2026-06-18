@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"sync"
+	"time"
 
 	"golang.org/x/term"
 )
@@ -112,6 +113,11 @@ type TerminalRenderer struct {
 	lastBuffer []Cell
 	mu         sync.Mutex
 	oldState   *term.State
+
+	// Status log display
+	statusText   string
+	statusColor  Color
+	statusExpire time.Time
 }
 
 func NewTerminalRenderer() (*TerminalRenderer, error) {
@@ -305,6 +311,76 @@ func (r *TerminalRenderer) RenderChar(x, y int, ch rune, color Color) {
 			return
 		}
 		r.buffer[bufferIdx] = Cell{Character: ch, Color: color, IsWide: false}
+	}
+}
+
+// ShowStatus displays a status message at the bottom-left of the screen.
+// Long messages are automatically wrapped into multiple lines.
+// The message automatically disappears after the specified duration.
+// Safe to call from any goroutine.
+func (r *TerminalRenderer) ShowStatus(msg string, color Color, duration time.Duration) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.statusText = msg
+	r.statusColor = color
+	r.statusExpire = time.Now().Add(duration)
+}
+
+// RenderStatus draws the current status message into the buffer if not expired.
+// Call this during the render loop, before Flush().
+func (r *TerminalRenderer) RenderStatus() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	if r.statusText == "" {
+		return
+	}
+
+	if time.Now().After(r.statusExpire) {
+		r.statusText = ""
+		return
+	}
+
+	const maxLines = 5
+	const marginLeft = 2
+
+	availWidth := r.width - marginLeft*2
+	if availWidth <= 0 {
+		return
+	}
+
+	// Wrap message into lines
+	var lines []string
+	remaining := r.statusText
+	for len(remaining) > 0 {
+		if len(remaining) <= availWidth {
+			lines = append(lines, remaining)
+			break
+		}
+		lines = append(lines, remaining[:availWidth])
+		remaining = remaining[availWidth:]
+		if len(lines) >= maxLines {
+			break
+		}
+	}
+
+	// Render from bottom up: last line at row height-2, above that height-3, ...
+	for i, line := range lines {
+		y := r.height - 2 - (len(lines) - 1 - i)
+		if y < 0 || y >= r.height {
+			continue
+		}
+		col := marginLeft
+		for _, ch := range line {
+			if col >= r.width {
+				break
+			}
+			bufferIdx := y*r.width + col
+			if bufferIdx < len(r.buffer) {
+				r.buffer[bufferIdx] = Cell{Character: ch, Color: r.statusColor, IsWide: false}
+			}
+			col++
+		}
 	}
 }
 

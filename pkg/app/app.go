@@ -340,6 +340,8 @@ func (app *App) Run() error {
 		}
 		app.renderer.RenderLineColored(hintsX, 0, hints, render.ColorDarkGrey)
 
+		app.renderer.RenderStatus()
+
 		if err := app.renderer.Flush(); err != nil {
 			return err
 		}
@@ -395,7 +397,7 @@ func (app *App) fetchWeatherLoop() {
 func (app *App) fetchWeather() {
 	data, err := app.weatherClient.GetCurrentWeather(app.state.location, &app.state.units)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Weather fetch error: %v\n", err)
+		app.renderer.ShowStatus(fmt.Sprintf("Weather fetch error: %v", err), render.ColorLightRed, 5*time.Second)
 
 		if app.state.currentWeather == nil {
 			offlineWeather := app.generateOfflineWeather()
