@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/veirt/weathr/internal/types"
+	"github.com/longxiucai/weathr-go/internal/types"
 )
 
 type WeatherProvider interface {

@@ -1,4 +1,4 @@
-module github.com/veirt/weathr
+module github.com/longxiucai/weathr-go
 
 go 1.21
 

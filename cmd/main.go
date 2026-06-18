@@ -6,13 +6,13 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/veirt/weathr/internal/app"
-	"github.com/veirt/weathr/internal/cli"
-	"github.com/veirt/weathr/internal/config"
-	"github.com/veirt/weathr/internal/geolocation"
-	"github.com/veirt/weathr/internal/render"
-	"github.com/veirt/weathr/internal/types"
-	"github.com/veirt/weathr/internal/weather"
+	"github.com/longxiucai/weathr-go/internal/app"
+	"github.com/longxiucai/weathr-go/internal/cli"
+	"github.com/longxiucai/weathr-go/internal/config"
+	"github.com/longxiucai/weathr-go/internal/geolocation"
+	"github.com/longxiucai/weathr-go/internal/render"
+	"github.com/longxiucai/weathr-go/internal/types"
+	"github.com/longxiucai/weathr-go/internal/weather"
 )
 
 const Version = "1.4.0"

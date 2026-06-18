@@ -1,8 +1,8 @@
 package scene
 
 import (
-	"github.com/veirt/weathr/internal/render"
-	"github.com/veirt/weathr/internal/types"
+	"github.com/longxiucai/weathr-go/internal/render"
+	"github.com/longxiucai/weathr-go/internal/types"
 )
 
 type SceneLayout struct {
