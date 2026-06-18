@@ -38,6 +38,7 @@ const (
 
 type Cli struct {
 	Simulate       string
+	RandomWeather  bool
 	Night          bool
 	Leaves         bool
 	AutoLocation   bool
@@ -60,6 +61,7 @@ func Parse() (*Cli, error) {
 	cli := &Cli{}
 
 	flags.StringVarP(&cli.Simulate, "simulate", "s", "", "Simulate weather condition (clear, rain, drizzle, snow, etc.)")
+	flags.BoolVar(&cli.RandomWeather, "random-weather", false, "Use random weather for testing (cycles through all conditions)")
 	flags.BoolVarP(&cli.Night, "night", "n", false, "Simulate night time (for testing moon, stars, fireflies)")
 	flags.BoolVarP(&cli.Leaves, "leaves", "l", false, "Enable falling autumn leaves")
 	flags.BoolVar(&cli.AutoLocation, "auto-location", false, "Auto-detect location via IP (uses ipinfo.io or ip9.com.cn for Chinese)")
@@ -91,6 +93,10 @@ func Parse() (*Cli, error) {
 
 	if cli.Imperial && cli.Metric {
 		return nil, fmt.Errorf("cannot use both --imperial and --metric")
+	}
+
+	if cli.RandomWeather && cli.Simulate != "" {
+		return nil, fmt.Errorf("cannot use both --random-weather and --simulate")
 	}
 
 	if cli.Simulate != "" {
@@ -148,7 +154,7 @@ _weathr() {
     cur="${COMP_WORDS[COMP_CWORD]}"
     prev="${COMP_WORDS[COMP_CWORD-1]}"
 
-    opts="-s --simulate -n --night -l --leaves --auto-location --hide-location --hide-hud --imperial --metric --silent --completions -v --version"
+    opts="-s --simulate --random-weather -n --night -l --leaves --auto-location --hide-location --hide-hud --imperial --metric --silent --completions -v --version"
 
     if [[ ${prev} == "--simulate" || ${prev} == "-s" ]]; then
         COMPREPLY=( $(compgen -W "clear partly-cloudy cloudy overcast fog drizzle rain freezing-rain rain-showers snow snow-grains snow-showers thunderstorm thunderstorm-hail" -- ${cur}) )
@@ -171,6 +177,7 @@ func generateFishCompletions() {
 	fmt.Println(`# fish completion for weathr
 
 complete -c weathr -s s -l simulate -d "Simulate weather condition" -a "clear partly-cloudy cloudy overcast fog drizzle rain freezing-rain rain-showers snow snow-grains snow-showers thunderstorm thunderstorm-hail"
+complete -c weathr -l random-weather -d "Use random weather for testing"
 complete -c weathr -s n -l night -d "Simulate night time"
 complete -c weathr -s l -l leaves -d "Enable falling autumn leaves"
 complete -c weathr -l auto-location -d "Auto-detect location via IP"
@@ -193,6 +200,7 @@ local arguments
 arguments=(
     '-s[Simulate weather condition]:condition:(clear partly-cloudy cloudy overcast fog drizzle rain freezing-rain rain-showers snow snow-grains snow-showers thunderstorm thunderstorm-hail)'
     '--simulate[Simulate weather condition]:condition:(clear partly-cloudy cloudy overcast fog drizzle rain freezing-rain rain-showers snow snow-grains snow-showers thunderstorm thunderstorm-hail)'
+    '--random-weather[Use random weather for testing]'
     '-n[Simulate night time]'
     '--night[Simulate night time]'
     '-l[Enable falling autumn leaves]'
@@ -222,6 +230,7 @@ Register-ArgumentCompleter -CommandName weathr -ScriptBlock {
 
     $options = @(
         '-s', '--simulate',
+        '--random-weather',
         '-n', '--night',
         '-l', '--leaves',
         '--auto-location',
@@ -279,7 +288,7 @@ set edit:completion:arg-completer[weathr] = {|@args|
 
     if (count $completions) == 0 {
         set completions = [
-            -s --simulate -n --night -l --leaves
+            -s --simulate --random-weather -n --night -l --leaves
             --auto-location --hide-location --hide-hud
             --imperial --metric --silent --completions
             -v --version

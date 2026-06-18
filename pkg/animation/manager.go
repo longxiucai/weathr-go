@@ -72,6 +72,8 @@ func NewAnimationManager(width, height int, showLeaves bool) *AnimationManager {
 }
 
 func (m *AnimationManager) UpdateCondition(condition types.WeatherCondition) {
+	prevCondition := m.condition
+
 	m.condition = condition
 	m.rainIntensity = condition.RainIntensity()
 	m.snowIntensity = condition.SnowIntensity()
@@ -80,7 +82,43 @@ func (m *AnimationManager) UpdateCondition(condition types.WeatherCondition) {
 	m.sunVisibility = condition.SunVisibility()
 	m.moonVisibility = condition.MoonVisibility()
 
-	if condition.IsRaining() {
+	// --- 天气转换处理：清理不再需要的粒子 ---
+
+	// 雨停了：清除雨滴和水花
+	wasRaining := prevCondition.IsRaining()
+	nowRaining := condition.IsRaining()
+	if wasRaining && !nowRaining {
+		m.raindrops = nil
+		m.splashes = nil
+	}
+
+	// 雪停了：清除雪花
+	wasSnowing := prevCondition.IsSnowing()
+	nowSnowing := condition.IsSnowing()
+	if wasSnowing && !nowSnowing {
+		m.snowflakes = nil
+	}
+
+	// 雾散了：清除雾气
+	wasFoggy := prevCondition.IsFoggy()
+	nowFoggy := condition.IsFoggy()
+	if wasFoggy && !nowFoggy {
+		m.fogWisps = nil
+	}
+
+	// 雷暴结束：清除闪电并重置状态机
+	wasThunder := prevCondition.IsThunderstorm()
+	nowThunder := condition.IsThunderstorm()
+	if wasThunder && !nowThunder {
+		m.lightningBolts = nil
+		m.lightningFlash = false
+		m.lightningState = lightningIdle
+		m.lightningTimer = 0
+	}
+
+	// --- 新天气条件初始化 ---
+
+	if nowRaining {
 		count := m.getRainCount()
 		if len(m.raindrops) != count {
 			m.raindrops = make([]raindrop, count)
@@ -90,7 +128,7 @@ func (m *AnimationManager) UpdateCondition(condition types.WeatherCondition) {
 		}
 	}
 
-	if condition.IsSnowing() {
+	if nowSnowing {
 		count := m.getSnowCount()
 		if len(m.snowflakes) != count {
 			m.snowflakes = make([]snowflake, count)
@@ -105,6 +143,8 @@ func (m *AnimationManager) UpdateCondition(condition types.WeatherCondition) {
 
 func (m *AnimationManager) getRainCount() int {
 	switch m.rainIntensity {
+	case types.RainNone:
+		return 0
 	case types.RainDrizzle:
 		return 30
 	case types.RainLight:
@@ -120,6 +160,8 @@ func (m *AnimationManager) getRainCount() int {
 
 func (m *AnimationManager) getSnowCount() int {
 	switch m.snowIntensity {
+	case types.SnowNone:
+		return 0
 	case types.SnowLight:
 		return 30
 	case types.SnowMedium:

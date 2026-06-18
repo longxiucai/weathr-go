@@ -169,7 +169,7 @@ func main() {
 		simulateCondition = &cliArgs.Simulate
 	}
 
-	application, err := app.NewApp(cfg, simulateCondition, cliArgs.Night, cliArgs.Leaves, termWidth, termHeight, cliArgs.WindSpeed, cliArgs.WindDirection, cliArgs.RefreshSeconds)
+	application, err := app.NewApp(cfg, simulateCondition, cliArgs.Night, cliArgs.Leaves, termWidth, termHeight, cliArgs.WindSpeed, cliArgs.WindDirection, cliArgs.RefreshSeconds, cliArgs.RandomWeather)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error creating app: %v\n", err)
 		os.Exit(1)

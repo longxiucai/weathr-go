@@ -229,26 +229,29 @@ func (e *UnknownWeatherConditionError) Error() string {
 type RainIntensity int
 
 const (
-	RainDrizzle RainIntensity = iota
-	RainLight
-	RainHeavy
-	RainStorm
+	RainNone    RainIntensity = iota // 无雨
+	RainDrizzle                      // 毛毛雨
+	RainLight                        // 小雨
+	RainHeavy                        // 大雨
+	RainStorm                        // 暴风雨
 )
 
 type SnowIntensity int
 
 const (
-	SnowLight SnowIntensity = iota
-	SnowMedium
-	SnowHeavy
+	SnowNone   SnowIntensity = iota // 无雪
+	SnowLight                       // 小雪
+	SnowMedium                      // 中雪
+	SnowHeavy                       // 大雪
 )
 
 type FogIntensity int
 
 const (
-	FogLight FogIntensity = iota
-	FogMedium
-	FogHeavy
+	FogNone   FogIntensity = iota // 无雾
+	FogLight                      // 轻雾
+	FogMedium                     // 中雾
+	FogHeavy                      // 浓雾
 )
 
 // ========================
@@ -298,7 +301,7 @@ func (w WeatherCondition) RainIntensity() RainIntensity {
 	case ThunderstormHail:
 		return RainStorm
 	default:
-		return RainLight
+		return RainNone
 	}
 }
 
@@ -311,7 +314,7 @@ func (w WeatherCondition) SnowIntensity() SnowIntensity {
 	case Snow:
 		return SnowHeavy
 	default:
-		return SnowLight
+		return SnowNone
 	}
 }
 
@@ -322,7 +325,7 @@ func (w WeatherCondition) FogIntensity() FogIntensity {
 	case Drizzle:
 		return FogLight
 	default:
-		return FogLight
+		return FogNone
 	}
 }
 

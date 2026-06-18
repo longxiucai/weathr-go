@@ -141,7 +141,7 @@ func (s *AppState) UpdateCachedInfo() {
 	)
 }
 
-func NewApp(cfg *config.Config, simulateCondition *string, simulateNight bool, showLeaves bool, termWidth, termHeight int, windSpeed, windDirection float64, refreshSeconds int) (*App, error) {
+func NewApp(cfg *config.Config, simulateCondition *string, simulateNight bool, showLeaves bool, termWidth, termHeight int, windSpeed, windDirection float64, refreshSeconds int, randomWeather bool) (*App, error) {
 	location := &types.WeatherLocation{
 		Latitude:  cfg.Location.Latitude,
 		Longitude: cfg.Location.Longitude,
@@ -160,10 +160,18 @@ func NewApp(cfg *config.Config, simulateCondition *string, simulateNight bool, s
 
 	var weatherClient *weather.WeatherClient
 
-	refreshInterval := max(time.Duration(refreshSeconds)*time.Second, 30*time.Second)
-
+	var refreshInterval time.Duration
 	if simulateCondition == nil {
-		provider := weather.NewOpenMeteoProvider()
+		var provider weather.WeatherProvider
+		if randomWeather {
+			// random weather 是本地 mock，不需要 API 限流，允许短至 1 秒
+			refreshInterval = max(time.Duration(refreshSeconds)*time.Second, 1*time.Second)
+			provider = weather.NewMockProvider()
+		} else {
+			// 真实 API 调用，最低 30 秒防止频繁请求
+			refreshInterval = max(time.Duration(refreshSeconds)*time.Second, 30*time.Second)
+			provider = weather.NewOpenMeteoProvider()
+		}
 		weatherClient = weather.NewWeatherClient(provider, refreshInterval)
 	}
 
@@ -244,7 +252,8 @@ func (app *App) Run() error {
 
 	stop := make(chan bool, 1)
 	paused := make(chan bool, 1)
-	go app.handleInput(stop, paused)
+	refresh := make(chan bool, 1)
+	go app.handleInput(stop, paused, refresh)
 
 	isPaused := false
 
@@ -256,6 +265,11 @@ func (app *App) Run() error {
 			if isPaused {
 				app.renderer.RenderLineColored(0, 0, "Paused - Press 'p' to resume or 'q' to quit", render.ColorYellow)
 				app.renderer.Flush()
+			}
+		case <-refresh:
+			if app.weatherClient != nil {
+				app.weatherClient.InvalidateCache()
+				app.fetchWeather()
 			}
 		default:
 		}
@@ -317,6 +331,9 @@ func (app *App) Run() error {
 
 		// Show keyboard hints
 		hints := "Press 'q' to quit | 'p' to pause"
+		if app.weatherClient != nil {
+			hints += " | 'r' to refresh"
+		}
 		hintsX := termWidth - len(hints) - 2
 		if hintsX < 0 {
 			hintsX = 0
@@ -331,7 +348,7 @@ func (app *App) Run() error {
 	}
 }
 
-func (app *App) handleInput(stop chan<- bool, paused chan<- bool) {
+func (app *App) handleInput(stop chan<- bool, paused chan<- bool, refresh chan<- bool) {
 	fd := int(os.Stdin.Fd())
 	oldState, err := term.MakeRaw(fd)
 	if err != nil {
@@ -355,6 +372,11 @@ func (app *App) handleInput(stop chan<- bool, paused chan<- bool) {
 		case 'p', 'P':
 			isPaused = !isPaused
 			paused <- isPaused
+		case 'r', 'R':
+			select {
+			case refresh <- true:
+			default:
+			}
 		}
 	}
 }
