@@ -33,7 +33,8 @@ type AnimationManager struct {
 	stars           []star
 	shootingStar    *shootingStar
 	fireflies       []firefly
-	leaves          []leaf
+	leaves           []leaf
+	leafSpawnCounter int
 	clouds          []cloud
 	lightningBolts  []lightningBolt
 	lightningState  lightningState
@@ -259,6 +260,16 @@ func (m *AnimationManager) UpdateMoonPhase(p float64) {
 func (m *AnimationManager) OnResize(w, h int) {
 	m.width = w
 	m.height = h
+
+	// 移除窗口缩小后越界的叶子
+	n := 0
+	for _, l := range m.leaves {
+		if l.y < float64(h) && l.x > -10.0 && l.x < float64(w)+10.0 {
+			m.leaves[n] = l
+			n++
+		}
+	}
+	m.leaves = m.leaves[:n]
 }
 
 func (m *AnimationManager) RenderBackground(
@@ -295,13 +306,6 @@ func (m *AnimationManager) RenderBackground(
 		}
 		m.renderFireflies(r, horizonY)
 	}
-
-	if m.showLeaves {
-		if len(m.leaves) < 10 {
-			m.leaves = append(m.leaves, m.newLeaf())
-		}
-		m.renderLeaves(r)
-	}
 }
 
 func (m *AnimationManager) RenderForeground(
@@ -323,5 +327,41 @@ func (m *AnimationManager) RenderForeground(
 	if conditions.IsThunderstorm {
 		m.updateThunderstorm()
 		m.renderThunderstorm(r)
+	}
+
+	// 落叶：仅在 showLeaves 开启且不下雨、不雷暴、不下雪时显示（对齐 Rust 版）
+	if m.showLeaves && !conditions.IsRaining && !conditions.IsThunderstorm && !conditions.IsSnowing {
+		// 容量：max(10, width/8)
+		maxLeaves := m.width / 8
+		if maxLeaves < 10 {
+			maxLeaves = 10
+		}
+
+		// 首次生成：散布全屏
+		if len(m.leaves) == 0 {
+			initialCount := m.width / 10
+			if initialCount < 5 {
+				initialCount = 5
+			}
+			for i := 0; i < initialCount; i++ {
+				m.leaves = append(m.leaves, m.newLeaf(true))
+			}
+		}
+
+		// 持续生成：每 15 帧，70% 概率在顶部生成 1 片
+		m.leafSpawnCounter++
+		if m.leafSpawnCounter >= 15 {
+			m.leafSpawnCounter = 0
+			if m.rng.Float64() < 0.7 && len(m.leaves) < maxLeaves {
+				m.leaves = append(m.leaves, m.newLeaf(false))
+			}
+		}
+
+		// 硬上限截断
+		if len(m.leaves) > maxLeaves {
+			m.leaves = m.leaves[:maxLeaves]
+		}
+
+		m.renderLeaves(r)
 	}
 }

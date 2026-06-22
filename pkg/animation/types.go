@@ -60,9 +60,14 @@ type firefly struct {
 }
 
 type leaf struct {
-	x, y     float64
-	rotation float64
-	speed    float64
+	x, y          float64
+	fallSpeed     float64      // 0.15..0.35
+	swaySpeed     float64      // 0.05..0.15
+	swayPhase     float64      // 0..2π
+	swayAmplitude float64      // 0.5..2.0
+	rotation      uint8
+	color         render.Color
+	character     rune
 }
 
 type lightningBolt struct {
