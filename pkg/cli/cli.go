@@ -8,24 +8,6 @@ import (
 	"github.com/spf13/pflag"
 )
 
-const (
-	LongVersion = `%s
-
-Weather data provided by Open-Meteo.com (https://open-meteo.com/)
-Data licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-
-Geocoding powered by Nominatim/OpenStreetMap (https://nominatim.openstreetmap.org/)
-Data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright)`
-
-	About = `Terminal-based ASCII weather application
-
-Weather data provided by Open-Meteo.com (https://open-meteo.com/)
-Data licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-
-Geocoding powered by Nominatim/OpenStreetMap (https://nominatim.openstreetmap.org/)
-Data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright)`
-)
-
 type Shell string
 
 const (

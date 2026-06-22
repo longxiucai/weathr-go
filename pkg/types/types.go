@@ -248,10 +248,9 @@ const (
 type FogIntensity int
 
 const (
-	FogNone   FogIntensity = iota // 无雾
-	FogLight                      // 轻雾
-	FogMedium                     // 中雾
-	FogHeavy                      // 浓雾
+	FogNone  FogIntensity = iota // 无雾
+	FogLight                     // 轻雾
+	FogHeavy                     // 浓雾
 )
 
 // ========================
@@ -540,22 +539,12 @@ type WeatherUnits struct {
 // ========================
 
 type CelestialEvents struct {
-	IsDay       bool
-	Sunrise     string
-	Sunset      string
-	SolarNoon   string
-	DayLength   int
-	NightLength int
+	IsDay bool
 }
 
 func NewCelestialEvents(isDay bool) CelestialEvents {
 	return CelestialEvents{
-		IsDay:       isDay,
-		Sunrise:     "06:00",
-		Sunset:      "18:00",
-		SolarNoon:   "12:00",
-		DayLength:   12 * 60,
-		NightLength: 12 * 60,
+		IsDay: isDay,
 	}
 }
 
@@ -567,7 +556,6 @@ type WeatherData struct {
 	WindDirection float64
 	Sun           CelestialEvents
 	MoonPhase     *float64
-	Timestamp     string
 	Attribution   string
 }
 
@@ -687,5 +675,4 @@ func FromWeatherData(data *WeatherData) *WeatherConditions {
 type WeatherLocation struct {
 	Latitude  float64
 	Longitude float64
-	Elevation *float64
 }

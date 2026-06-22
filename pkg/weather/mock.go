@@ -41,8 +41,7 @@ func (p *MockProvider) GetCurrentWeather(location *types.WeatherLocation, units 
 		WindSpeed:     windSpeed,
 		WindDirection: windDir,
 		Sun:           types.NewCelestialEvents(isDay),
-		MoonPhase:     nil,
-		Timestamp:     now.Format("2006-01-02T15:04"),
-		Attribution:   "Mock weather data for testing",
+		MoonPhase:   nil,
+		Attribution: "Mock weather data for testing",
 	}, nil
 }

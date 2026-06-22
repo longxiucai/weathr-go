@@ -115,9 +115,8 @@ func normalizeOpenMeteoResponse(data *openMeteoResponse) *types.WeatherData {
 		WindSpeed:     data.Current.WindSpeed,
 		WindDirection: data.Current.WindDirection,
 		Sun:           types.NewCelestialEvents(isDay),
-		MoonPhase:     nil,
-		Timestamp:     data.Current.Time,
-		Attribution:   "Weather data by Open-Meteo.com",
+		MoonPhase:   nil,
+		Attribution: "Weather data by Open-Meteo.com",
 	}
 }
 

@@ -6,10 +6,7 @@ import (
 )
 
 type SceneLayout struct {
-	GroundY    int
-	ChimneyPos *int
-	Width      int
-	Height     int
+	GroundY int
 }
 
 type SceneContext struct {
@@ -63,13 +60,9 @@ func (s *WorldScene) UpdateSize(width, height int) {
 
 func (s *WorldScene) Layout() SceneLayout {
 	groundY := int(float64(s.height) * 0.85)
-	chimneyX := s.width/2 + 3
 
 	return SceneLayout{
-		GroundY:    groundY,
-		ChimneyPos: &chimneyX,
-		Width:      s.width,
-		Height:     s.height,
+		GroundY: groundY,
 	}
 }
 

@@ -18,8 +18,7 @@ import (
 )
 
 const (
-	RefreshInterval = 300 * time.Second
-	FrameDuration   = 1000 / 30 * time.Millisecond
+	FrameDuration = 1000 / 30 * time.Millisecond
 )
 
 type App struct {
@@ -44,9 +43,7 @@ type AppState struct {
 	units          types.WeatherUnits
 	currentWeather *types.WeatherData
 	weatherCond    types.WeatherConditions
-	offlineMode    bool
 	cachedInfo     string
-	lastUpdate     time.Time
 }
 
 func NewAppState(location *types.WeatherLocation, city *string, displayMode config.LocationDisplay, hideLocation bool, units types.WeatherUnits) *AppState {
@@ -62,7 +59,6 @@ func NewAppState(location *types.WeatherLocation, city *string, displayMode conf
 
 func (s *AppState) UpdateWeather(data *types.WeatherData) {
 	s.currentWeather = data
-	s.lastUpdate = time.Now()
 
 	s.weatherCond = types.WeatherConditions{
 		Condition:      data.Condition,
@@ -73,10 +69,6 @@ func (s *AppState) UpdateWeather(data *types.WeatherData) {
 		IsFoggy:        data.Condition.IsFoggy(),
 		Sun:            data.Sun,
 	}
-}
-
-func (s *AppState) SetOfflineMode(offline bool) {
-	s.offlineMode = offline
 }
 
 func (s *AppState) UpdateCachedInfo() {
@@ -212,7 +204,7 @@ func NewApp(cfg *config.Config, simulateCondition *string, simulateNight bool, s
 			WindDirection: 225.0,
 			Sun:           types.NewCelestialEvents(!simulateNight),
 			MoonPhase:     func() *float64 { p := 0.5; return &p }(),
-			Timestamp:     "simulated",
+
 			Attribution:   "",
 		}
 
@@ -410,15 +402,11 @@ func (app *App) fetchWeather() {
 		if app.state.currentWeather == nil {
 			offlineWeather := app.generateOfflineWeather()
 			app.state.UpdateWeather(offlineWeather)
-			app.state.SetOfflineMode(true)
 			app.updateAnimations(offlineWeather)
-		} else {
-			app.state.SetOfflineMode(true)
 		}
 		return
 	}
 
-	app.state.SetOfflineMode(false)
 	app.state.UpdateWeather(data)
 	app.updateAnimations(data)
 }
@@ -450,7 +438,7 @@ func (app *App) generateOfflineWeather() *types.WeatherData {
 		WindDirection: app.rng.Float64() * 360,
 		Sun:           types.NewCelestialEvents(isDay),
 		MoonPhase:     func() *float64 { p := app.rng.Float64(); return &p }(),
-		Timestamp:     now.Format("2006-01-02T15:04:05"),
+
 		Attribution:   "Simulated",
 	}
 }

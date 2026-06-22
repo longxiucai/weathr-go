@@ -57,24 +57,6 @@ func ParseLocationDisplay(s string) LocationDisplay {
 	}
 }
 
-type Provider int
-
-const (
-	OpenMeteo Provider = iota
-	MetOffice
-)
-
-func (p Provider) String() string {
-	switch p {
-	case OpenMeteo:
-		return "open_meteo"
-	case MetOffice:
-		return "met_office"
-	default:
-		return "open_meteo"
-	}
-}
-
 type Location struct {
 	Latitude         float64
 	Longitude        float64
@@ -90,7 +72,6 @@ type Config struct {
 	HideHUD  bool
 	Units    types.WeatherUnits
 	Silent   bool
-	Provider map[string]interface{}
 	Theme    string
 	Language string
 }
@@ -225,9 +206,8 @@ func DefaultConfig() Config {
 			WindSpeed:     types.Kmh,
 			Precipitation: types.Mm,
 		},
-		Silent:   false,
-		Provider: make(map[string]interface{}),
-		Theme:    DefaultTheme,
+		Silent: false,
+		Theme:  DefaultTheme,
 		Language: "auto",
 	}
 }
@@ -299,10 +279,6 @@ func LoadConfigFromPath(path string) (*Config, error) {
 
 	if silent, ok := raw["silent"].(bool); ok {
 		config.Silent = silent
-	}
-
-	if provider, ok := raw["provider"].(map[string]interface{}); ok {
-		config.Provider = provider
 	}
 
 	if theme, ok := raw["theme"].(string); ok {

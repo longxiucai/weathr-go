@@ -7,25 +7,17 @@ import (
 
 func (m *AnimationManager) renderFog(r *render.TerminalRenderer) {
 	var targetMultiplier float64
-	spawnDelay := 1
 
 	switch m.fogIntensity {
 	case types.FogLight:
 		targetMultiplier = 0.3
-		spawnDelay = 4
-	case types.FogMedium:
-		targetMultiplier = 0.6
-		spawnDelay = 2
 	case types.FogHeavy:
 		targetMultiplier = 1.0
-		spawnDelay = 1
 	default:
 		targetMultiplier = 0.6
-		spawnDelay = 2
 	}
 
 	targetCount := int(float64(m.width) * targetMultiplier)
-	_ = spawnDelay
 
 	if len(m.fogWisps) < targetCount {
 		for i := 0; i < 2 && len(m.fogWisps) < targetCount; i++ {
