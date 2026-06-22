@@ -2,6 +2,16 @@
 
 一个带有 ASCII 动画的终端天气应用，基于实时天气数据驱动。本项目是 [Veirt/weathr](https://github.com/Veirt/weathr) Rust 版本的 **Go 语言重写**。
 
+## 演示
+
+<p align="center">
+  <a href="https://github.com/longxiucai/weathr-go/blob/main/docs/demo.mp4">
+    <img src="docs/output.gif" alt="weathr-go 演示" width="600">
+  </a>
+</p>
+
+> 点击上方图片观看演示视频。
+
 ## 功能特性
 
 - **实时天气数据**：从 Open-Meteo API 获取

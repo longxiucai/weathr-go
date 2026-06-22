@@ -2,6 +2,16 @@
 
 A terminal weather application with ASCII animations driven by real-time weather data. This is a **Go rewrite** of the original Rust project [Veirt/weathr](https://github.com/Veirt/weathr).
 
+## Demo
+
+<p align="center">
+  <a href="https://github.com/longxiucai/weathr-go/blob/main/docs/demo.mp4">
+    <img src="docs/output.gif" alt="weathr-go demo" width="600">
+  </a>
+</p>
+
+> Click the image above to watch the demo video.
+
 ## Features
 
 - **Real-time weather data** from Open-Meteo API
