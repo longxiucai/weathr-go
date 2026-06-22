@@ -241,7 +241,7 @@ func GetConfigPath() (string, error) {
 		}
 		configDir = filepath.Join(homeDir, ".config")
 	}
-	return filepath.Join(configDir, "weathr", "config.toml"), nil
+	return filepath.Join(configDir, "weathr-go", "config.toml"), nil
 }
 
 func LoadConfigFromPath(path string) (*Config, error) {

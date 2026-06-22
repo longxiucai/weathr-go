@@ -15,7 +15,7 @@ import (
 	"github.com/longxiucai/weathr-go/pkg/weather"
 )
 
-const Version = "1.4.0"
+const Version = "1.0.0"
 
 func info(silent bool, msg string) {
 	if !silent {
@@ -51,9 +51,9 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error loading config: %v\n", err)
 		fmt.Fprintln(os.Stderr)
 		fmt.Fprintln(os.Stderr, "Fix or recreate it at:")
-		fmt.Fprintln(os.Stderr, "  Linux: ~/.config/weathr/config.toml")
-		fmt.Fprintln(os.Stderr, "  macOS: ~/Library/Application Support/weathr/config.toml")
-		fmt.Fprintln(os.Stderr, "  Windows: %APPDATA%\\weathr\\config.toml")
+		fmt.Fprintln(os.Stderr, "  Linux: ~/.config/weathr-go/config.toml")
+		fmt.Fprintln(os.Stderr, "  macOS: ~/Library/Application Support/weathr-go/config.toml")
+		fmt.Fprintln(os.Stderr, "  Windows: %APPDATA%\\weathr-go\\config.toml")
 		fmt.Fprintln(os.Stderr)
 		fmt.Fprintln(os.Stderr, "Example config.toml:")
 		fmt.Fprintln(os.Stderr, "  [location]")

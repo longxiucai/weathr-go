@@ -56,7 +56,7 @@ type Cli struct {
 }
 
 func Parse() (*Cli, error) {
-	flags := pflag.NewFlagSet("weathr", pflag.ExitOnError)
+	flags := pflag.NewFlagSet("weathr-go", pflag.ExitOnError)
 
 	cli := &Cli{}
 
@@ -72,11 +72,11 @@ func Parse() (*Cli, error) {
 	flags.BoolVar(&cli.Silent, "silent", false, "Run silently (suppress non-error output)")
 	flags.Float64Var(&cli.WindSpeed, "wind-speed", -1, "Override wind speed in km/h (-1 = use weather data)")
 	flags.Float64Var(&cli.WindDirection, "wind-direction", -1, "Override wind direction in degrees (0 = North, 90 = East, 180 = South, 270 = West. -1 = use weather data)")
-	flags.IntVar(&cli.RefreshSeconds, "refresh", 300, "Weather data refresh interval in seconds (default: 300)")
+	flags.IntVar(&cli.RefreshSeconds, "refresh", 300, "Weather data refresh interval in seconds")
 	flags.StringVar(&cli.Language, "language", "", "Display language: auto, zh, en, etc. (default: auto, follows system LANG)")
 
 	var completions string
-	flags.StringVar(&completions, "completions", "", "Generate shell completions")
+	flags.StringVar(&completions, "completions", "", "Generate completions, specify shell type: bash, fish, zsh, powershell, elvish")
 
 	flags.BoolVarP(&cli.Version, "version", "v", false, "Print version information")
 
@@ -146,9 +146,9 @@ func GenerateCompletions(shell Shell) {
 }
 
 func generateBashCompletions() {
-	fmt.Println(`# bash completion for weathr
+	fmt.Println(`# bash completion for weathr-go
 
-_weathr() {
+_weathr_go() {
     local cur prev opts
     COMPREPLY=()
     cur="${COMP_WORDS[COMP_CWORD]}"
@@ -170,30 +170,30 @@ _weathr() {
     return 0
 }
 
-complete -F _weathr weathr`)
+complete -F _weathr_go weathr-go`)
 }
 
 func generateFishCompletions() {
-	fmt.Println(`# fish completion for weathr
+	fmt.Println(`# fish completion for weathr-go
 
-complete -c weathr -s s -l simulate -d "Simulate weather condition" -a "clear partly-cloudy cloudy overcast fog drizzle rain freezing-rain rain-showers snow snow-grains snow-showers thunderstorm thunderstorm-hail"
-complete -c weathr -l random-weather -d "Use random weather for testing"
-complete -c weathr -s n -l night -d "Simulate night time"
-complete -c weathr -s l -l leaves -d "Enable falling autumn leaves"
-complete -c weathr -l auto-location -d "Auto-detect location via IP"
-complete -c weathr -l hide-location -d "Hide location coordinates"
-complete -c weathr -l hide-hud -d "Hide HUD (status line)"
-complete -c weathr -l imperial -d "Use imperial units"
-complete -c weathr -l metric -d "Use metric units"
-complete -c weathr -l silent -d "Run silently"
-complete -c weathr -l completions -d "Generate shell completions" -a "bash fish zsh powershell elvish"
-complete -c weathr -s v -l version -d "Print version"`)
+complete -c weathr-go -s s -l simulate -d "Simulate weather condition" -a "clear partly-cloudy cloudy overcast fog drizzle rain freezing-rain rain-showers snow snow-grains snow-showers thunderstorm thunderstorm-hail"
+complete -c weathr-go -l random-weather -d "Use random weather for testing"
+complete -c weathr-go -s n -l night -d "Simulate night time"
+complete -c weathr-go -s l -l leaves -d "Enable falling autumn leaves"
+complete -c weathr-go -l auto-location -d "Auto-detect location via IP"
+complete -c weathr-go -l hide-location -d "Hide location coordinates"
+complete -c weathr-go -l hide-hud -d "Hide HUD (status line)"
+complete -c weathr-go -l imperial -d "Use imperial units"
+complete -c weathr-go -l metric -d "Use metric units"
+complete -c weathr-go -l silent -d "Run silently"
+complete -c weathr-go -l completions -d "Generate shell completions" -a "bash fish zsh powershell elvish"
+complete -c weathr-go -s v -l version -d "Print version"`)
 }
 
 func generateZshCompletions() {
 	fmt.Println(`# zsh completion for weathr
 
-#compdef weathr
+#compdef weathr-go
 
 local arguments
 
@@ -225,7 +225,7 @@ func generatePowerShellCompletions() {
 weathr completion script for PowerShell
 #>
 
-Register-ArgumentCompleter -CommandName weathr -ScriptBlock {
+Register-ArgumentCompleter -CommandName weathr-go -ScriptBlock {
     param($wordToComplete, $commandAst, $cursorPosition)
 
     $options = @(
@@ -270,7 +270,7 @@ Register-ArgumentCompleter -CommandName weathr -ScriptBlock {
 func generateElvishCompletions() {
 	fmt.Println(`# elvish completion for weathr
 
-set edit:completion:arg-completer[weathr] = {|@args|
+set edit:completion:arg-completer[weathr-go] = {|@args|
     var completions = []
 
     if (count $args) > 0 {
