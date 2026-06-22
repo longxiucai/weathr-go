@@ -101,17 +101,80 @@ func (s *WorldScene) renderSky(r *render.TerminalRenderer, layout SceneLayout, c
 	}
 }
 
-func (s *WorldScene) renderGround(r *render.TerminalRenderer, layout SceneLayout, ctx *SceneContext) {
-	groundColor := ctx.Palette.Ground
+// pseudoRand 确定性哈希，同一坐标始终返回相同值（0-99），地面纹理不会逐帧闪烁。
+func pseudoRand(x, y int) uint32 {
+	return ((uint32(x) ^ 0x5DEECE6) * (uint32(y) ^ 0xB)) % 100
+}
 
-	for y := layout.GroundY; y < s.height; y++ {
-		for x := 0; x < s.width; x++ {
-			r.RenderChar(x, y, ' ', groundColor)
+func (s *WorldScene) renderGround(r *render.TerminalRenderer, layout SceneLayout, ctx *SceneContext) {
+	isDay := ctx.Conditions.Sun.IsDay
+
+	// 草地颜色：白天 Green，夜晚 DarkGreen（ANSI 16 色中 Green = code 32 即为较深的绿色）
+	grassPrimary := render.ColorGreen
+	grassSecondary := render.ColorGreen
+	if !isDay {
+		grassPrimary = render.ColorGreen
+		grassSecondary = render.ColorDarkGrey
+	}
+
+	// 花朵颜色
+	flowerColors := [4]render.Color{
+		render.ColorMagenta, render.ColorRed, render.ColorCyan, render.ColorYellow,
+	}
+	if !isDay {
+		flowerColors = [4]render.Color{
+			render.ColorMagenta, render.ColorRed, render.ColorBlue, render.ColorYellow,
 		}
 	}
 
-	for x := 0; x < s.width; x++ {
-		r.RenderChar(x, layout.GroundY, '_', render.ColorDarkGrey)
+	// 泥土颜色：白天用 Yellow（棕色调），夜晚用 DarkGrey
+	soilColor := render.ColorYellow
+	if !isDay {
+		soilColor = render.ColorDarkGrey
+	}
+
+	groundHeight := s.height - layout.GroundY
+
+	for row := 0; row < groundHeight; row++ {
+		y := layout.GroundY + row
+
+		for x := 0; x < s.width; x++ {
+			var ch rune
+			var color render.Color
+
+			if row == 0 {
+				// 地表行：草丛 + 花朵
+				rv := pseudoRand(x, row)
+				switch {
+				case rv < 5:
+					// 5% 概率：花朵（颜色按位置循环）
+					ch = '*'
+					color = flowerColors[(x+row)%len(flowerColors)]
+				case rv < 15:
+					// 10% 概率：稀疏草丛
+					ch = ','
+					color = grassSecondary
+				default:
+					// 85% 概率：密集草丛
+					ch = '^'
+					color = grassPrimary
+				}
+			} else {
+				// 地下行：泥土纹理
+				rv := pseudoRand(x, row)
+				switch {
+				case rv < 20:
+					ch = '~'
+				case rv < 25:
+					ch = '.'
+				default:
+					ch = ' '
+				}
+				color = soilColor
+			}
+
+			r.RenderChar(x, y, ch, color)
+		}
 	}
 }
 
@@ -287,8 +350,8 @@ func (s *WorldScene) renderTrees(r *render.TerminalRenderer, layout SceneLayout,
 		x    int
 		tree []string
 	}{
-		{20, bigTree},
-		{s.width/2 + 50, smallTree},
+		{s.width / 7, bigTree},
+		{s.width / 4 * 3, smallTree},
 	}
 
 	for _, t := range trees {
