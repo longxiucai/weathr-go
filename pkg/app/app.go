@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/longxiucai/weathr-go/pkg/animation"
@@ -255,6 +257,10 @@ func (app *App) Run() error {
 	refresh := make(chan bool, 1)
 	go app.handleInput(stop, paused, refresh)
 
+	// 监听 SIGWINCH 信号实现窗口动态缩放（对齐 Rust 版 crossterm Event::Resize）
+	resize := make(chan os.Signal, 1)
+	signal.Notify(resize, syscall.SIGWINCH)
+
 	isPaused := false
 
 	for {
@@ -271,6 +277,8 @@ func (app *App) Run() error {
 				app.weatherClient.InvalidateCache()
 				app.fetchWeather()
 			}
+		case <-resize:
+			app.handleResize()
 		default:
 		}
 
@@ -445,6 +453,23 @@ func (app *App) generateOfflineWeather() *types.WeatherData {
 		Timestamp:     now.Format("2006-01-02T15:04:05"),
 		Attribution:   "Simulated",
 	}
+}
+
+// handleResize 处理终端窗口大小变化，级联更新渲染器、场景和动画系统。
+func (app *App) handleResize() {
+	fd := int(os.Stdout.Fd())
+	w, h, err := term.GetSize(fd)
+	if err != nil {
+		return
+	}
+
+	app.renderer.ManualResize(w, h)
+
+	// 取回 clamp 后的实际尺寸
+	newW, newH := app.renderer.GetSize()
+
+	app.scene.UpdateSize(newW, newH)
+	app.animations.OnResize(newW, newH)
 }
 
 func (app *App) updateAnimations(data *types.WeatherData) {
